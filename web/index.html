@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e11">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lista de tareas sencilla, rápida y privada. Tus tareas se guardan en este dispositivo.">
+  <title>Pendientes · Lista de tareas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c9f26b'/%3E%3Cpath d='M18 33l10 10 19-22' fill='none' stroke='%23141b07' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Aplica el tema guardado antes de pintar la página para evitar destellos. -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('pendientes.theme');
+        document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       Temas y variables
+       ============================================================ */
+    :root {
+      --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      /* Tema oscuro (por defecto) */
+      color-scheme: dark;
+      --bg: #0b0e11;
+      --glow-1: rgba(201, 242, 107, 0.11);
+      --glow-2: rgba(94, 234, 212, 0.055);
+      --card: #14191f;
+      --card-border: rgba(255, 255, 255, 0.075);
+      --well: #0d1115;
+      --well-border: rgba(255, 255, 255, 0.055);
+      --line: rgba(255, 255, 255, 0.07);
+      --line-strong: rgba(255, 255, 255, 0.15);
+      --text: #e8ede6;
+      --text-strong: #f6f8f3;
+      --muted: #97a3ad;
+      --muted-2: #74818c;
+      --placeholder: #7f8b95;
+      --accent: #c9f26b;
+      --accent-hover: #d7fa86;
+      --accent-ink: #141b07;
+      --accent-text: #c9f26b;
+      --accent-deep: #9ed93c;
+      --accent-soft: rgba(201, 242, 107, 0.13);
+      --accent-shadow: rgba(201, 242, 107, 0.18);
+      --focus: #c9f26b;
+      --focus-border: #c9f26b;
+      --ring: rgba(201, 242, 107, 0.18);
+      --danger: #ff9587;
+      --danger-soft: rgba(255, 149, 135, 0.12);
+      --danger-ring: rgba(255, 149, 135, 0.16);
+      --check-border: rgba(255, 255, 255, 0.24);
+      --strike: #7d8a94;
+      --chip-active: #242d35;
+      --chip-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --control-bg: rgba(255, 255, 255, 0.035);
+      --control-hover: rgba(255, 255, 255, 0.07);
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.2);
+      --toast-bg: #f1f4ec;
+      --toast-ink: #131811;
+      --toast-action: #3f6100;
+      --toast-hover: rgba(19, 24, 17, 0.08);
+      --toast-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f0e8;
+      --glow-1: rgba(156, 204, 52, 0.18);
+      --glow-2: rgba(255, 170, 120, 0.14);
+      --card: #fffdf8;
+      --card-border: rgba(27, 36, 22, 0.08);
+      --well: #f2efe6;
+      --well-border: rgba(27, 36, 22, 0.06);
+      --line: rgba(27, 36, 22, 0.08);
+      --line-strong: rgba(27, 36, 22, 0.18);
+      --text: #313b31;
+      --text-strong: #141b14;
+      --muted: #636e63;
+      --muted-2: #7f8a7e;
+      --placeholder: #687367;
+      --accent: #b6e04a;
+      --accent-hover: #c3ea5c;
+      --accent-ink: #151c06;
+      --accent-text: #557a00;
+      --accent-deep: #7aa614;
+      --accent-soft: rgba(107, 151, 8, 0.12);
+      --accent-shadow: rgba(117, 161, 17, 0.26);
+      --focus: #4f7300;
+      --focus-border: #7ba61c;
+      --ring: rgba(139, 184, 34, 0.2);
+      --danger: #c44738;
+      --danger-soft: rgba(196, 71, 56, 0.09);
+      --danger-ring: rgba(196, 71, 56, 0.14);
+      --check-border: rgba(27, 36, 22, 0.25);
+      --strike: #8b958a;
+      --chip-active: #fffdf8;
+      --chip-shadow: 0 2px 8px rgba(38, 45, 27, 0.1), 0 1px 2px rgba(38, 45, 27, 0.06);
+      --control-bg: rgba(27, 36, 22, 0.035);
+      --control-hover: rgba(27, 36, 22, 0.07);
+      --shadow: 0 28px 64px rgba(60, 52, 28, 0.12), 0 4px 12px rgba(60, 52, 28, 0.05);
+      --toast-bg: #1b221a;
+      --toast-ink: #f4f7f0;
+      --toast-action: #c9f26b;
+      --toast-hover: rgba(255, 255, 255, 0.1);
+      --toast-shadow: 0 18px 45px rgba(27, 34, 26, 0.28);
+    }
+
+    /* ============================================================
+       Base
+       ============================================================ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(42rem 30rem at 92% -8%, var(--glow-1), transparent 62%),
+        radial-gradient(36rem 28rem at -12% 102%, var(--glow-2), transparent 60%);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* ============================================================
+       Estructura
+       ============================================================ */
+    .app {
+      --pad-x: 18px;
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      padding-top: calc(clamp(20px, 4.5vh, 48px) + env(safe-area-inset-top));
+      padding-right: var(--pad-x);
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-left: var(--pad-x);
+      padding-right: max(var(--pad-x), env(safe-area-inset-right));
+      padding-left: max(var(--pad-x), env(safe-area-inset-left));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(24px, 5vh, 40px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-strong);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 5px 16px var(--accent-shadow);
+    }
+
+    .brand-mark svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .brand-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-dot {
+      color: var(--accent-text);
+    }
+
+    .theme-toggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      padding: 0;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      background: var(--control-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--control-hover);
+      border-color: var(--line-strong);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.93);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .theme-toggle .icon {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+
+    .theme-toggle .icon-moon {
+      display: none;
+    }
+
+    :root[data-theme="light"] .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="light"] .theme-toggle .icon-moon {
+      display: block;
+    }
+
+    /* ============================================================
+       Encabezado
+       ============================================================ */
+    .hero {
+      margin-bottom: 22px;
+    }
+
+    .date {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .date::before {
+      content: "";
+      flex: none;
+      width: 20px;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: clamp(2.3rem, 9vw, 3.35rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+    }
+
+    .hero h1 .dot {
+      color: var(--accent-text);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       Tarjeta principal
+       ============================================================ */
+    .card {
+      position: relative;
+      padding: 22px;
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    /* ---------- Formulario ---------- */
+    .add-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 54px;
+      padding: 0 16px;
+      border: 1.5px solid var(--well-border);
+      border-radius: 16px;
+      background: var(--well);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.28s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--focus-border);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .field.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px var(--danger-ring);
+    }
+
+    .field input {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text-strong);
+      font-size: 1rem;
+      font-weight: 500;
+      caret-color: var(--focus-border);
+    }
+
+    .field input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+    }
+
+    .field.shake {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      gap: 7px;
+      height: 54px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.93rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 8px 22px var(--accent-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .add-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .add-btn:active {
+      transform: scale(0.96);
+    }
+
+    .add-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .add-btn svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+
+    .form-error {
+      margin: 8px 2px 0;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* ---------- Progreso ---------- */
+    .summary {
+      margin-top: 18px;
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .summary-value {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--well);
+    }
+
+    .progress-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+      transition: width 0.45s cubic-bezier(0.22, 0.8, 0.28, 1);
+    }
+
+    /* ---------- Filtros ---------- */
+    .toolbar {
+      margin-top: 18px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--well-border);
+      border-radius: 15px;
+      background: var(--well);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 4px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--chip-active);
+      color: var(--text-strong);
+      box-shadow: var(--chip-shadow);
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Lista de tareas ---------- */
+    .list-wrap {
+      margin-top: 8px;
+    }
+
+    .task-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task:last-child {
+      border-bottom: 0;
+    }
+
+    .task-enter {
+      animation: task-in 0.32s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+    }
+
+    @keyframes task-in {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      gap: 12px;
+      min-width: 0;
+      min-height: 56px;
+      padding: 7px 4px 7px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .task-check {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+    }
+
+    .checkmark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 26px;
+      height: 26px;
+      border: 1.8px solid var(--check-border);
+      border-radius: 50%;
+      background: var(--well);
+      color: var(--accent-ink);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .checkmark svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0;
+      transform: scale(0.5) rotate(-8deg);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-main:hover .checkmark {
+      border-color: var(--accent-text);
+    }
+
+    .task-main:active .checkmark {
+      transform: scale(0.92);
+    }
+
+    .task-check:checked + .checkmark {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .task-check:checked + .checkmark svg {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .task-check:focus-visible + .checkmark {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .task-text {
+      min-width: 0;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 500;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      transition: color 0.2s ease;
+    }
+
+    .task.is-done .task-text {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--strike);
+      text-decoration-thickness: 1.5px;
+    }
+
+    .delete-btn {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted-2);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .delete-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .delete-btn:active {
+      transform: scale(0.9);
+    }
+
+    .delete-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* ---------- Estado vacío ---------- */
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 6px 12px;
+      text-align: center;
+    }
+
+    .empty-art {
+      width: min(146px, 46vw);
+      height: auto;
+      margin-bottom: 10px;
+    }
+
+    .empty-art .art-bg {
+      fill: var(--accent-soft);
+    }
+
+    .empty-art .art-paper {
+      fill: var(--card);
+      stroke: var(--line-strong);
+    }
+
+    .empty-art .art-clip {
+      fill: var(--accent);
+    }
+
+    .empty-art .art-line {
+      fill: none;
+      stroke: var(--muted-2);
+    }
+
+    .empty-art .art-check-bg {
+      fill: var(--accent);
+      stroke: var(--card);
+    }
+
+    .empty-art .art-check {
+      fill: none;
+      stroke: var(--accent-ink);
+    }
+
+    .empty-art .art-spark {
+      fill: var(--accent);
+    }
+
+    .empty-art .art-spark-soft {
+      fill: var(--accent-text);
+      opacity: 0.55;
+    }
+
+    .empty h2 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .empty p {
+      max-width: 290px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.55;
+      text-wrap: pretty;
+    }
+
+    /* ---------- Pie de la tarjeta ---------- */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .status-dot {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .clear-btn {
+      flex: none;
+      min-height: 40px;
+      margin: -8px -8px -8px 0;
+      padding: 8px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .clear-btn:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .clear-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .clear-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .page-footer svg {
+      flex: none;
+      width: 13px;
+      height: 13px;
+    }
+
+    /* ---------- Aviso con opción de deshacer ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+      padding: 7px 7px 7px 18px;
+      border-radius: 16px;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: var(--toast-shadow);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 14px) scale(0.98);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0s;
+    }
+
+    .toast.toast--info {
+      padding-right: 18px;
+    }
+
+    .toast-msg {
+      min-width: 0;
+    }
+
+    .toast-undo {
+      flex: none;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--toast-action);
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .toast-undo:hover {
+      background: var(--toast-hover);
+    }
+
+    .toast-undo:focus-visible {
+      outline: 2px solid var(--toast-action);
+      outline-offset: 1px;
+    }
+
+    /* ============================================================
+       Adaptación a pantallas pequeñas
+       ============================================================ */
+    @media (max-width: 480px) {
+      .app {
+        --pad-x: 16px;
+        padding-top: calc(18px + env(safe-area-inset-top));
+      }
+
+      .topbar {
+        margin-bottom: 22px;
+      }
+
+      .hero {
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.2rem, 10.5vw, 2.85rem);
+      }
+
+      .subtitle {
+        font-size: 0.92rem;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 24px;
+      }
+
+      .add-row {
+        gap: 8px;
+      }
+
+      .field {
+        height: 52px;
+        padding: 0 14px;
+        border-radius: 15px;
+      }
+
+      .add-btn {
+        height: 52px;
+        padding: 0 16px;
+        border-radius: 15px;
+      }
+
+      .summary,
+      .toolbar {
+        margin-top: 16px;
+      }
+
+      .task-main {
+        gap: 11px;
+      }
+
+      .delete-btn {
+        margin-right: -6px;
+      }
+
+      .toast {
+        bottom: calc(14px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 350px) {
+      .app {
+        --pad-x: 12px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      .hero h1 {
+        font-size: 2.15rem;
+      }
+
+      .field {
+        padding: 0 12px;
+      }
+
+      .add-btn {
+        padding: 0 14px;
+      }
+
+      .add-btn svg {
+        display: none;
+      }
+
+      .filter-btn {
+        font-size: 0.78rem;
+      }
+
+      .footer-status,
+      .clear-btn {
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M5 12.5l4.2 4.2L19 7"/>
+          </svg>
+        </span>
+        <span class="brand-name">pendientes<span class="brand-dot">.</span></span>
+      </div>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a modo claro" title="Cambiar a modo claro">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="date" id="date">&nbsp;</p>
+        <h1 id="page-title">Mis tareas<span class="dot">.</span></h1>
+        <p class="subtitle" id="subtitle">Empieza con algo pequeño.</p>
+      </section>
+
+      <section class="card" aria-label="Lista de tareas">
+        <form class="add-form" id="task-form" novalidate>
+          <div class="add-row">
+            <div class="field" id="input-field">
+              <input
+                id="task-input"
+                name="task"
+                type="text"
+                placeholder="Nueva tarea"
+                aria-label="Nueva tarea"
+                aria-describedby="input-error"
+                maxlength="120"
+                autocomplete="off"
+                autocapitalize="sentences"
+                enterkeyhint="done"
+                spellcheck="false"
+              >
+            </div>
+            <button class="add-btn" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Agregar</span>
+            </button>
+          </div>
+          <p class="form-error" id="input-error" role="alert" hidden></p>
+        </form>
+
+        <div class="summary" id="summary" hidden>
+          <div class="summary-head">
+            <span>Progreso</span>
+            <span class="summary-value" id="progress-label">0 de 0 · 0%</span>
+          </div>
+          <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progreso de las tareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+        </div>
+
+        <div class="toolbar" id="toolbar" hidden>
+          <div class="segmented" role="group" aria-label="Filtrar tareas">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">Todas</button>
+            <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">Pendientes</button>
+            <button class="filter-btn" type="button" data-filter="done" aria-pressed="false">Hechas</button>
+          </div>
+        </div>
+
+        <div class="list-wrap">
+          <ul class="task-list" id="task-list" role="list" aria-label="Tareas" hidden></ul>
+
+          <div class="empty" id="empty-state">
+            <svg class="empty-art" viewBox="0 0 140 112" aria-hidden="true" focusable="false">
+              <circle class="art-bg" cx="70" cy="57" r="46"/>
+              <circle class="art-spark" cx="115" cy="25" r="3"/>
+              <circle class="art-spark-soft" cx="25" cy="44" r="2.2"/>
+              <path class="art-spark-soft" d="M22 80l1.7 4.6 4.6 1.7-4.6 1.7L22 92.6l-1.7-4.6-4.6-1.7 4.6-1.7z"/>
+              <rect class="art-paper" x="43" y="25" width="54" height="67" rx="14" stroke-width="2"/>
+              <rect class="art-clip" x="56" y="17" width="28" height="14" rx="7"/>
+              <path class="art-line" d="M55 49h30M55 61h22M55 73h15" stroke-width="3.5" stroke-linecap="round"/>
+              <circle class="art-check-bg" cx="97" cy="79" r="17" stroke-width="5"/>
+              <path class="art-check" d="M89.5 79.5l5 5 10-11" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 id="empty-title">Tu lista está vacía</h2>
+            <p id="empty-text">Añade tu primera tarea y empieza por lo que más te importa.</p>
+          </div>
+        </div>
+
+        <div class="card-footer" id="card-footer" hidden>
+          <p class="footer-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="footer-status">0 tareas pendientes</span>
+          </p>
+          <button class="clear-btn" id="clear-completed" type="button">Borrar completadas</button>
+        </div>
+      </section>
+    </main>
+
+    <p class="page-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      <span>Tus tareas se guardan solo en este dispositivo.</span>
+    </p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" inert>
+    <span class="toast-msg" id="toast-message"></span>
+    <button class="toast-undo" id="toast-undo" type="button" hidden>Deshacer</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         Configuración y referencias
+         ============================================================ */
+      var STORAGE_KEYS = {
+        tasks: 'pendientes.tasks.v1',
+        theme: 'pendientes.theme'
+      };
+      var MAX_LENGTH = 120;
+      var UNDO_TIMEOUT = 6000;
+      var FILTER_DELAY = 260;
+
+      var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+      var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V4.8c0-.5.4-.8.8-.8h4.4c.4 0 .8.3.8.8V7"/><path d="M6.5 7l.8 12.2c.1.8.7 1.3 1.5 1.3h6.4c.8 0 1.4-.5 1.5-1.3L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></svg>';
+
+      var root = document.documentElement;
+
+      var elements = {
+        date: document.getElementById('date'),
+        subtitle: document.getElementById('subtitle'),
+        themeToggle: document.getElementById('theme-toggle'),
+        themeColor: document.querySelector('meta[name="theme-color"]'),
+        form: document.getElementById('task-form'),
+        input: document.getElementById('task-input'),
+        field: document.getElementById('input-field'),
+        inputError: document.getElementById('input-error'),
+        summary: document.getElementById('summary'),
+        progressLabel: document.getElementById('progress-label'),
+        progressTrack: document.getElementById('progress-track'),
+        progressFill: document.getElementById('progress-fill'),
+        toolbar: document.getElementById('toolbar'),
+        filterButtons: Array.prototype.slice.call(document.querySelectorAll('.filter-btn')),
+        list: document.getElementById('task-list'),
+        empty: document.getElementById('empty-state'),
+        emptyTitle: document.getElementById('empty-title'),
+        emptyText: document.getElementById('empty-text'),
+        footer: document.getElementById('card-footer'),
+        footerStatus: document.getElementById('footer-status'),
+        clearButton: document.getElementById('clear-completed'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toast-message'),
+        toastUndo: document.getElementById('toast-undo')
+      };
+
+      /* ============================================================
+         Estado
+         ============================================================ */
+      var tasks = loadTasks();
+      var filter = 'all'; // 'all' | 'active' | 'done'
+      var animateId = null;
+      var undoAction = null;
+      var toastTimer = null;
+      var storageWarningShown = false;
+
+      /* ============================================================
+         Almacenamiento local
+         ============================================================ */
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function loadTasks() {
+        var raw = storageGet(STORAGE_KEYS.tasks);
+        if (!raw) return [];
+
+        var stored;
+        try {
+          stored = JSON.parse(raw);
+        } catch (error) {
+          return [];
+        }
+        if (!Array.isArray(stored)) return [];
+
+        var seenIds = Object.create(null);
+        var cleaned = [];
+
+        stored.forEach(function (item) {
+          if (!item || typeof item !== 'object' || typeof item.text !== 'string') return;
+
+          var text = normalizeText(item.text).slice(0, MAX_LENGTH);
+          if (!text) return;
+
+          var id = (typeof item.id === 'string' && item.id && !seenIds[item.id]) ? item.id : createId();
+          while (seenIds[id]) id = createId();
+          seenIds[id] = true;
+
+          cleaned.push({
+            id: id,
+            text: text,
+            completed: Boolean(item.completed),
+            createdAt: (typeof item.createdAt === 'number' && isFinite(item.createdAt)) ? item.createdAt : Date.now()
+          });
+        });
+
+        return cleaned;
+      }
+
+      function saveTasks() {
+        var saved = storageSet(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+        if (!saved && !storageWarningShown) {
+          storageWarningShown = true;
+          showToast('Este navegador no permite guardar los cambios.', false);
+        }
+        return saved;
+      }
+
+      /* ============================================================
+         Utilidades
+         ============================================================ */
+      function createId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function normalizeText(value) {
+        return String(value).replace(/\s+/g, ' ').trim();
+      }
+
+      function matchesFilter(task) {
+        if (filter === 'active') return !task.completed;
+        if (filter === 'done') return task.completed;
+        return true;
+      }
+
+      /* ============================================================
+         Fecha y tema
+         ============================================================ */
+      function renderDate() {
+        var now = new Date();
+        var label;
+        try {
+          label = new Intl.DateTimeFormat('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          }).format(now);
+        } catch (error) {
+          label = now.toLocaleDateString();
+        }
+        elements.date.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+      }
+
+      function applyTheme(theme, persist) {
+        var next = theme === 'light' ? 'light' : 'dark';
+        root.dataset.theme = next;
+
+        var label = next === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+        elements.themeToggle.setAttribute('aria-label', label);
+        elements.themeToggle.title = label;
+
+        if (elements.themeColor) {
+          elements.themeColor.setAttribute('content', next === 'light' ? '#f3f0e8' : '#0b0e11');
+        }
+
+        if (persist) storageSet(STORAGE_KEYS.theme, next);
+      }
+
+      /* ============================================================
+         Renderizado
+         ============================================================ */
+      function updateMeta() {
+        var total = tasks.length;
+        var done = 0;
+        var i;
+
+        for (i = 0; i < tasks.length; i += 1) {
+          if (tasks[i].completed) done += 1;
+        }
+
+        var pending = total - done;
+        var percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        // Progreso
+        elements.summary.hidden = total === 0;
+        elements.progressLabel.textContent = done + ' de ' + total + ' · ' + percent + '%';
+        elements.progressFill.style.width = percent + '%';
+        elements.progressTrack.setAttribute('aria-valuenow', String(percent));
+        elements.progressTrack.setAttribute('aria-valuetext', done + ' de ' + total + ' tareas completadas');
+
+        // Filtros
+        elements.toolbar.hidden = total === 0;
+        elements.filterButtons.forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+        });
+
+        // Pie de la tarjeta
+        elements.footer.hidden = total === 0;
+        elements.footerStatus.textContent = pending === 0
+          ? 'Todo completado'
+          : pending === 1
+            ? '1 tarea pendiente'
+            : pending + ' tareas pendientes';
+        elements.clearButton.disabled = done === 0;
+
+        // Subtítulo dinámico
+        elements.subtitle.textContent = total === 0
+          ? 'Empieza con algo pequeño.'
+          : pending === 0
+            ? 'Todo hecho. Te lo has ganado.'
+            : pending === 1
+              ? 'Tienes 1 tarea pendiente.'
+              : 'Tienes ' + pending + ' tareas pendientes.';
+      }
+
+      function updateEmptyCopy() {
+        var title;
+        var text;
+
+        if (tasks.length === 0) {
+          title = 'Tu lista está vacía';
+          text = 'Añade tu primera tarea y empieza por lo que más te importa.';
+        } else if (filter === 'active') {
+          title = '¡Todo al día!';
+          text = 'No tienes tareas pendientes. Buen trabajo.';
+        } else if (filter === 'done') {
+          title = 'Nada por aquí todavía';
+          text = 'Cuando marques una tarea como hecha, aparecerá en esta lista.';
+        } else {
+          title = 'No hay tareas que mostrar';
+          text = 'Prueba con otro filtro o añade una tarea nueva.';
+        }
+
+        elements.emptyTitle.textContent = title;
+        elements.emptyText.textContent = text;
+      }
+
+      function createTaskElement(task, shouldAnimate) {
+        var listItem = document.createElement('li');
+        listItem.className = 'task' + (task.completed ? ' is-done' : '') + (shouldAnimate ? ' task-enter' : '');
+        listItem.dataset.id = task.id;
+
+        var label = document.createElement('label');
+        label.className = 'task-main';
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'task-check';
+        checkbox.checked = task.completed;
+
+        var checkmark = document.createElement('span');
+        checkmark.className = 'checkmark';
+        checkmark.setAttribute('aria-hidden', 'true');
+        checkmark.innerHTML = CHECK_SVG;
+
+        var text = document.createElement('span');
+        text.className = 'task-text';
+        text.textContent = task.text;
+
+        label.appendChild(checkbox);
+        label.appendChild(checkmark);
+        label.appendChild(text);
+
+        var deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-btn';
+        deleteButton.dataset.action = 'delete';
+        deleteButton.title = 'Eliminar tarea';
+        deleteButton.setAttribute('aria-label', 'Eliminar tarea: ' + task.text);
+        deleteButton.innerHTML = TRASH_SVG;
+
+        listItem.appendChild(label);
+        listItem.appendChild(deleteButton);
+
+        return listItem;
+      }
+
+      function render() {
+        updateMeta();
+
+        var visible = tasks.filter(matchesFilter);
+        var enteringId = animateId;
+        animateId = null;
+
+        if (visible.length === 0) {
+          updateEmptyCopy();
+          elements.empty.hidden = false;
+          elements.list.hidden = true;
+          elements.list.replaceChildren();
+          return;
+        }
+
+        elements.empty.hidden = true;
+        elements.list.hidden = false;
+
+        var fragment = document.createDocumentFragment();
+        visible.forEach(function (task) {
+          fragment.appendChild(createTaskElement(task, task.id === enteringId));
+        });
+        elements.list.replaceChildren(fragment);
+      }
+
+      /* ============================================================
+         Formulario
+         ============================================================ */
+      function showInputError(message) {
+        elements.inputError.textContent = message;
+        elements.inputError.hidden = false;
+        elements.input.setAttribute('aria-invalid', 'true');
+        elements.field.classList.add('is-invalid');
+        elements.field.classList.remove('shake');
+        void elements.field.offsetWidth; // reinicia la animación
+        elements.field.classList.add('shake');
+        elements.input.focus({ preventScroll: true });
+      }
+
+      function clearInputError() {
+        if (elements.inputError.hidden && !elements.field.classList.contains('is-invalid')) return;
+        elements.inputError.hidden = true;
+        elements.inputError.textContent = '';
+        elements.input.removeAttribute('aria-invalid');
+        elements.field.classList.remove('is-invalid', 'shake');
+      }
+
+      function addTask(rawValue) {
+        var text = normalizeText(rawValue).slice(0, MAX_LENGTH);
+
+        if (!text) {
+          showInputError('Escribe una tarea antes de agregarla.');
+          return;
+        }
+
+        var task = {
+          id: createId(),
+          text: text,
+          completed: false,
+          createdAt: Date.now()
+        };
+
+        tasks.unshift(task);
+
+        // Si el usuario está mirando "Hechas", volvemos a "Todas" para que vea la nueva tarea.
+        if (filter === 'done') filter = 'all';
+
+        animateId = task.id;
+        saveTasks();
+        elements.input.value = '';
+        clearInputError();
+        render();
+        elements.input.focus({ preventScroll: true });
+      }
+
+      /* ============================================================
+         Acciones sobre las tareas
+         ============================================================ */
+      function toggleTask(id, completed, listItem, checkbox) {
+        var task = tasks.find(function (item) { return item.id === id; });
+        if (!task) return;
+
+        task.completed = completed;
+        saveTasks();
+
+        // En "Todas" basta con actualizar la fila; así no se pierde el foco ni la animación.
+        listItem.classList.toggle('is-done', completed);
+        updateMeta();
+
+        if (filter === 'all') return;
+
+        // En "Pendientes" o "Hechas" la tarea desaparece tras un pequeño instante.
+        window.setTimeout(function () {
+          if (!listItem.isConnected) return;
+
+          var current = tasks.find(function (item) { return item.id === id; });
+          if (!current || matchesFilter(current)) return;
+
+          var hadFocus = document.activeElement === checkbox;
+          render();
+
+          if (hadFocus) {
+            var activeFilter = elements.filterButtons.find(function (button) {
+              return button.getAttribute('aria-pressed') === 'true';
+            });
+            if (activeFilter) activeFilter.focus({ preventScroll: true });
+          }
+        }, FILTER_DELAY);
+      }
+
+      function deleteTask(id) {
+        var index = tasks.findIndex(function (task) { return task.id === id; });
+        if (index === -1) return;
+
+        var removed = tasks[index];
+        tasks.splice(index, 1);
+        if (tasks.length === 0) filter = 'all';
+
+        saveTasks();
+        render();
+
+        offerUndo('Tarea eliminada', function () {
+          var position = Math.min(index, tasks.length);
+          tasks.splice(position, 0, removed);
+
+          // Si el filtro actual ocultaría la tarea restaurada, mostramos todas.
+          if (!matchesFilter(removed)) filter = 'all';
+
+          animateId = removed.id;
+          saveTasks();
+          render();
+        });
+      }
+
+      function clearCompleted() {
+        var removed = [];
+
+        tasks.forEach(function (task, index) {
+          if (task.completed) removed.push({ task: task, index: index });
+        });
+
+        if (removed.length === 0) return;
+
+        tasks = tasks.filter(function (task) { return !task.completed; });
+        if (tasks.length === 0) filter = 'all';
+
+        var hadFocus = document.activeElement === elements.clearButton;
+        saveTasks();
+        render();
+
+        // Si se activó con el teclado, el foco pasa al filtro activo en lugar de perderse.
+        if (hadFocus && tasks.length > 0) {
+          var activeFilter = elements.filterButtons.find(function (button) {
+            return button.getAttribute('aria-pressed') === 'true';
+          });
+          if (activeFilter) activeFilter.focus({ preventScroll: true });
+        }
+
+        var count = removed.length;
+        var message = count === 1
+          ? '1 tarea completada eliminada'
+          : count + ' tareas completadas eliminadas';
+
+        offerUndo(message, function () {
+          removed.forEach(function (entry) {
+            var position = Math.min(entry.index, tasks.length);
+            tasks.splice(position, 0, entry.task);
+          });
+
+          filter = 'all';
+          animateId = removed[0].task.id;
+          saveTasks();
+          render();
+        });
+      }
+
+      /* ============================================================
+         Aviso de "Deshacer"
+         ============================================================ */
+      function showToast(message, withUndo, action) {
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+
+        elements.toast.inert = false;
+        elements.toastMessage.textContent = message;
+
+        if (withUndo && typeof action === 'function') {
+          undoAction = action;
+          elements.toastUndo.hidden = false;
+          elements.toast.classList.remove('toast--info');
+        } else {
+          undoAction = null;
+          elements.toastUndo.hidden = true;
+          elements.toast.classList.add('toast--info');
+        }
+
+        elements.toast.classList.add('is-visible');
+        toastTimer = window.setTimeout(hideToast, UNDO_TIMEOUT);
+      }
+
+      function hideToast() {
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+        undoAction = null;
+        elements.toast.classList.remove('is-visible');
+        elements.toast.inert = true;
+      }
+
+      function offerUndo(message, action) {
+        showToast(message, true, action);
+      }
+
+      /* ============================================================
+         Eventos
+         ============================================================ */
+      elements.form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        addTask(elements.input.value);
+      });
+
+      elements.input.addEventListener('input', function () {
+        if (!elements.inputError.hidden) clearInputError();
+      });
+
+      elements.field.addEventListener('animationend', function () {
+        elements.field.classList.remove('shake');
+      });
+
+      elements.themeToggle.addEventListener('click', function () {
+        applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+
+      elements.filterButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var next = button.dataset.filter;
+          if (!next || next === filter) return;
+          filter = next;
+          render();
+        });
+      });
+
+      elements.list.addEventListener('change', function (event) {
+        var checkbox = event.target && event.target.closest ? event.target.closest('.task-check') : null;
+        if (!checkbox) return;
+
+        var listItem = checkbox.closest('.task');
+        if (listItem) toggleTask(listItem.dataset.id, checkbox.checked, listItem, checkbox);
+      });
+
+      elements.list.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest ? event.target.closest('.delete-btn') : null;
+        if (!button) return;
+
+        var listItem = button.closest('.task');
+        if (listItem) deleteTask(listItem.dataset.id);
+      });
+
+      elements.clearButton.addEventListener('click', clearCompleted);
+
+      elements.toastUndo.addEventListener('click', function () {
+        var action = undoAction;
+        hideToast();
+        if (action) action();
+      });
+
+      /* ============================================================
+         Inicio
+         ============================================================ */
+      function init() {
+        applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark', false);
+        renderDate();
+        render();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
