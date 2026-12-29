@@ -33,15 +33,17 @@ jobs:
 
       - name: Install Android SDK and NDK
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.13846066"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           yes | sdkmanager --licenses > /dev/null || true
-          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.13846066" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "=2.13.1" --locked
 
       - name: Init Android project
-        run: cargo tauri android init --ci --skip-targets-install
+        run: |
+          cargo tauri android init --ci --skip-targets-install
+          sed -i -E 's/(compileSdk|targetSdk) = 37/\1 = 35/' src-tauri/gen/android/app/build.gradle.kts
 
       - name: Build debug APK
         run: cargo tauri android build --debug --apk --ci
