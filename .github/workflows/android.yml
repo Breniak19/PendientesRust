@@ -45,12 +45,12 @@ jobs:
           cargo tauri android init --ci --skip-targets-install
           sed -i -E 's/(compileSdk|targetSdk) = 37/\1 = 36/' src-tauri/gen/android/app/build.gradle.kts
 
-      - name: Build debug APK
-        run: cargo tauri android build --debug --apk --ci
+      - name: Build release APK (ARM64)
+        run: cargo tauri android build --apk --target aarch64 --ci
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Pendientes-debug-apk
+          name: Pendientes-release-arm64-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
